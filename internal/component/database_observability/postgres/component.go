@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/grafana/ckit/shard"
-	"github.com/lib/pq"
 	pg_collector "github.com/prometheus-community/postgres_exporter/collector"
 	pg_exporter "github.com/prometheus-community/postgres_exporter/exporter"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
@@ -322,9 +321,8 @@ func (a *Arguments) Validate() error {
 	}
 
 	if len(a.Databases) == 0 {
-		_, err := pq.ParseURL(string(a.DataSourceName)) //nolint:staticcheck // pq.ParseURL is deprecated but needed for URL validation
-		if err != nil {
-			return err
+		if _, err := collector.ParseURL(string(a.DataSourceName)); err != nil {
+			return fmt.Errorf("cannot parse DSN: %w", err)
 		}
 		if a.PrometheusExporter != nil && len(a.Targets) > 0 {
 			return fmt.Errorf("prometheus_exporter and targets are mutually exclusive: use prometheus_exporter to embed the exporter, or targets to scrape an external one")

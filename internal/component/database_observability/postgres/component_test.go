@@ -2871,3 +2871,33 @@ func TestValidate_IncludeAndExcludeDatabasesAndUsers(t *testing.T) {
 		require.Equal(t, []string{"app_user"}, args.IncludeUsers)
 	})
 }
+
+func TestValidate_DSNParseErrorOmitsCredentials(t *testing.T) {
+	// The unescaped slash makes the URL parser read ":s3" as an invalid port,
+	// which it quotes together with the whole DSN.
+	const dsn = "postgres://app:s3/cr3t@db.example.com/orders"
+
+	tests := []struct {
+		name string
+		args Arguments
+	}{
+		{
+			name: "data_source_name",
+			args: Arguments{DataSourceName: dsn},
+		},
+		{
+			name: "database_instance block",
+			args: Arguments{Databases: []DatabaseArguments{{Name: "orders", DataSourceName: dsn}}},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.args.Validate()
+			require.ErrorContains(t, err, "cannot parse DSN")
+			for _, secret := range []string{dsn, "s3/cr3t", ":s3", "cr3t"} {
+				require.NotContains(t, err.Error(), secret)
+			}
+		})
+	}
+}
