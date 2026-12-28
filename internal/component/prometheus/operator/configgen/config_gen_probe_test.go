@@ -93,7 +93,7 @@ func TestGenerateProbeConfig(t *testing.T) {
 				AlwaysScrapeClassicHistograms:  falsePtr,
 				ConvertClassicHistogramsToNHCB: falsePtr,
 				EnableCompression:              true,
-				MetricsPath:                    "",
+				MetricsPath:                    "/probe",
 				Scheme:                         "http",
 				MetricNameValidationScheme:     model.LegacyValidation,
 				MetricNameEscapingScheme:       model.UnderscoreEscaping.String(),
@@ -224,7 +224,7 @@ func TestGenerateProbeConfig(t *testing.T) {
 					ProberSpec: promopv1.ProberSpec{
 						Scheme: &httpScheme,
 						URL:    "blackbox.exporter.io",
-						Path:   "/probe",
+						Path:   "/custom/probe",
 						ProxyConfig: promopv1.ProxyConfig{
 							ProxyURL: stringPtr("socks://myproxy:9095"),
 						},
@@ -285,7 +285,7 @@ func TestGenerateProbeConfig(t *testing.T) {
 				AlwaysScrapeClassicHistograms:  falsePtr,
 				ConvertClassicHistogramsToNHCB: falsePtr,
 				EnableCompression:              true,
-				MetricsPath:                    "/probe",
+				MetricsPath:                    "/custom/probe",
 				Scheme:                         "http",
 				Params:                         url.Values{"module": []string{"http_2xx"}},
 				MetricNameValidationScheme:     model.LegacyValidation,
